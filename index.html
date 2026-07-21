@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Tree — Daily Pullback Picks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0F1B14;
+    --surface:#16241C;
+    --surface-2:#1C2E22;
+    --gold:#C9A227;
+    --moss:#4A7856;
+    --text:#E8E4D9;
+    --muted:#8B9A8C;
+    --line:#2C4032;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:0 24px 120px;position:relative;}
+
+  header{
+    padding:72px 0 56px;
+    text-align:center;
+  }
+  header .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.18em;
+    color:var(--moss);
+    text-transform:uppercase;
+    margin-bottom:18px;
+  }
+  header h1{
+    font-family:'Fraunces',serif;
+    font-optical-sizing:auto;
+    font-weight:500;
+    font-size:clamp(40px,7vw,64px);
+    margin:0 0 18px;
+    letter-spacing:-0.01em;
+  }
+  header p{
+    color:var(--muted);
+    font-size:16px;
+    line-height:1.6;
+    max-width:440px;
+    margin:0 auto;
+  }
+
+  /* Roots */
+  .roots{
+    display:flex;
+    gap:14px;
+    justify-content:center;
+    flex-wrap:wrap;
+    margin-top:44px;
+  }
+  .root-card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:3px;
+    padding:16px 20px;
+    min-width:130px;
+    text-align:center;
+  }
+  .root-card .tag{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    letter-spacing:0.1em;
+    color:var(--gold);
+    text-transform:uppercase;
+    display:block;
+    margin-bottom:8px;
+  }
+  .root-card .ticker{
+    font-family:'JetBrains Mono',monospace;
+    font-size:20px;
+    font-weight:700;
+    color:var(--text);
+  }
+
+  /* Trunk */
+  .trunk-line{
+    width:2px;
+    background:var(--line);
+    margin:0 auto;
+    position:relative;
+  }
+  .trunk-top{height:56px;}
+
+  /* Branches */
+  .branches{position:relative;}
+  .branch-row{
+    position:relative;
+    display:flex;
+    align-items:center;
+    min-height:132px;
+  }
+  .branch-row .stem{
+    position:absolute;
+    left:50%;
+    top:0;
+    bottom:0;
+    width:2px;
+    background:var(--line);
+    transform:translateX(-1px);
+  }
+  .branch-row.last .stem{display:none;}
+
+  .connector{
+    position:absolute;
+    top:50%;
+    height:2px;
+    background:var(--line);
+    width:64px;
+  }
+  .branch-row.right .connector{left:50%;}
+  .branch-row.left .connector{right:50%;}
+
+  .node-dot{
+    position:absolute;
+    top:50%;
+    left:50%;
+    width:10px;
+    height:10px;
+    border-radius:50%;
+    background:var(--gold);
+    transform:translate(-50%,-50%);
+    box-shadow:0 0 0 4px rgba(201,162,39,0.15);
+  }
+
+  .card{
+    position:relative;
+    width:calc(50% - 96px);
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:3px;
+    padding:18px 20px;
+  }
+  .branch-row.right .card{margin-left:calc(50% + 64px);} 
+  .branch-row.left .card{margin-right:calc(50% + 64px);} 
+
+  .card .day{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    letter-spacing:0.1em;
+    color:var(--muted);
+    text-transform:uppercase;
+    margin-bottom:10px;
+  }
+  .card .ticker-row{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+    margin-bottom:12px;
+  }
+  .card .ticker{
+    font-family:'JetBrains Mono',monospace;
+    font-weight:700;
+    font-size:19px;
+    color:var(--text);
+  }
+  .card .name{
+    font-size:13px;
+    color:var(--muted);
+  }
+  .card .stats{
+    display:flex;
+    gap:18px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+  }
+  .card .stats .stat b{
+    display:block;
+    color:var(--text);
+    font-size:13px;
+  }
+  .card .stats .stat span{
+    color:var(--muted);
+    font-size:10px;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+  }
+  .card .note{
+    margin-top:12px;
+    font-size:12px;
+    color:var(--moss);
+    font-style:italic;
+  }
+
+  .card.placeholder{
+    opacity:0.5;
+    border-style:dashed;
+  }
+  .card.placeholder .ticker{color:var(--muted);} 
+
+  footer{
+    margin-top:80px;
+    padding-top:32px;
+    border-top:1px solid var(--line);
+    text-align:center;
+  }
+  footer .disclaimer{
+    font-size:12px;
+    line-height:1.7;
+    color:var(--muted);
+    max-width:480px;
+    margin:0 auto 20px;
+  }
+  footer .updated{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    color:var(--line);
+    letter-spacing:0.05em;
+  }
+
+  @media (max-width:600px){
+    .card{width:calc(100% - 56px);} 
+    .branch-row.right .card,
+    .branch-row.left .card{margin-left:56px;margin-right:0;} 
+    .connector{width:32px;left:20px;} 
+    .branch-row.left .connector{right:auto;left:20px;} 
+    .node-dot{left:20px;} 
+    .branch-row .stem{left:20px;} 
+  }
+
+  .section-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--gold);
+    text-align:center;
+    margin-top:80px;
+    margin-bottom:8px;
+  }
+  .section-sub{
+    text-align:center;
+    color:var(--muted);
+    font-size:13px;
+    max-width:420px;
+    margin:0 auto 24px;
+    line-height:1.6;
+  }
+  .vote-list{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    max-width:420px;
+    margin:0 auto;
+  }
+  .vote-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:3px;
+    padding:12px 16px;
+  }
+  .vote-ticker{
+    font-family:'JetBrains Mono',monospace;
+    font-weight:700;
+    font-size:14px;
+  }
+  .vote-btn{
+    background:transparent;
+    border:1px solid var(--moss);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    font-size:12px;
+    padding:6px 14px;
+    border-radius:3px;
+    cursor:pointer;
+  }
+  .vote-btn:hover{background:var(--moss);} 
+  .vote-count{
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px;
+    color:var(--gold);
+    min-width:24px;
+    text-align:right;
+  }
+  .vote-note{
+    text-align:center;
+    color:var(--line);
+    font-size:11px;
+    margin-top:14px;
+  }
+  .comments-section{margin-bottom:40px;} 
+  #comments-embed{max-width:640px;margin:0 auto;} 
+
+  .donate-grid{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+  .donate-btn{background:var(--gold);color:#0a0a04;padding:10px 14px;border-radius:6px;border:none;font-weight:700;cursor:pointer;text-decoration:none}
+  .donate-crypto{background:transparent;border:1px solid var(--line);padding:8px 12px;border-radius:6px;color:var(--text)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="eyebrow">Est. Day 1</span>
+    <h1>The Tree</h1>
+    <p>It started with four picks — the roots. Every stock that appears here clears the same bar: a market cap above $50 billion, currently trading 18–25% below its 52-week high. Each new match becomes another branch. Nothing gets removed. Crypto picks are coming soon — sign up to be notified when we add them.</p>
+  </header>
+
+  <div class="roots">
+    <div class="root-card"><span class="tag">Root</span><div class="ticker">UBER</div></div>
+    <div class="root-card"><span class="tag">Root</span><div class="ticker">WM</div></div>
+    <div class="root-card"><span class="tag">Root</span><div class="ticker">MCD</div></div>
+    <div class="root-card"><span class="tag">Root</span><div class="ticker">KO</div></div>
+  </div>
+
+  <div class="trunk-line trunk-top"></div>
+
+  <div class="branches">
+
+    <div class="branch-row right">
+      <div class="stem"></div>
+      <div class="connector"></div>
+      <div class="node-dot"></div>
+      <div class="card">
+        <div class="day">Day 1 · Jul 22</div>
+        <div class="ticker-row">
+          <span class="ticker">TICK</span>
+          <span class="name">Example Co.</span>
+        </div>
+        <div class="stats">
+          <div class="stat"><b>$—B</b><span>Mkt Cap</span></div>
+          <div class="stat"><b>—%</b><span>Below High</span></div>
+        </div>
+        <div class="note">Branch #1</div>
+      </div>
+    </div>
+
+    <div class="branch-row left last">
+      <div class="stem"></div>
+      <div class="connector"></div>
+      <div class="node-dot"></div>
+      <div class="card placeholder">
+        <div class="day">Day 2 · —</div>
+        <div class="ticker-row">
+          <span class="ticker">— —</span>
+          <span class="name">Next branch grows here</span>
+        </div>
+        <div class="stats">
+          <div class="stat"><b>—</b><span>Mkt Cap</span></div>
+          <div class="stat"><b>—</b><span>Below High</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="vote-section">
+    <div class="section-label">Vote — Next Branch</div>
+    <p class="section-sub">Help pick which large-cap pullback becomes the next branch. Highest votes wins when the day closes.</p>
+    <div id="vote-list" class="vote-list">
+      <div class="vote-row" data-ticker="EXMPL">
+        <span class="vote-ticker">EXMPL</span>
+        <button class="vote-btn" onclick="castVote('EXMPL')">Vote</button>
+        <span class="vote-count" id="count-EXMPL">0</span>
+      </div>
+    </div>
+    <p class="vote-note">Voting requires a free Supabase project — see setup notes below the page.</p>
+  </div>
+
+  <div class="comments-section">
+    <div class="section-label">Discussion</div>
+    <div id="comments-embed"></div>
+    <p class="vote-note">Comments run on Giscus (GitHub Discussions) — see setup notes below.</p>
+  </div>
+
+  <!-- Donations / Support -->
+  <div class="support-section">
+    <div class="section-label">Support The Tree</div>
+    <p class="section-sub">If you find The Tree useful, consider supporting the project. Donations keep the site running and help fund new features (including the upcoming crypto picks).</p>
+    <div class="donate-grid">
+      <a class="donate-btn" href="https://www.buymeacoffee.com/YOUR_HANDLE" target="_blank" rel="noopener">Buy Me a Coffee</a>
+      <a class="donate-btn" href="https://paypal.me/YOUR_PAYPAL" target="_blank" rel="noopener">PayPal</a>
+      <button class="donate-crypto" onclick="toggleCrypto()">Crypto Addresses</button>
+    </div>
+    <div id="crypto-list" style="display:none;margin-top:10px;text-align:center;color:var(--muted)">
+      <p style="margin:6px 0;">BTC: <code>your-bitcoin-address-here</code></p>
+      <p style="margin:6px 0;">ETH: <code>your-ethereum-address-here</code></p>
+      <p style="margin:6px 0;">USDC (ERC-20): <code>your-usdc-address-here</code></p>
+      <p style="margin:6px 0;font-size:12px;color:var(--line)">Replace these with your addresses or remove if you don't accept crypto.</p>
+    </div>
+  </div>
+
+  <footer>
+    <p class="disclaimer">For informational purposes only. Not investment advice. Selection is based on mechanical criteria — market cap and price relative to 52-week high — not analysis of company fundamentals, news, or future performance. Past pullback patterns do not indicate future results.</p>
+    <p class="updated">Last updated — 2026-07-21</p>
+  </footer>
+
+</div>
+
+<!-- ===== VOTING (Supabase) ===== -->
+<!-- SETUP: 1) Create a free project at supabase.com  2) Create a table called "votes"
+     with columns: ticker (text), count (int8, default 0)  3) Insert one row per
+     candidate ticker  4) Replace SUPABASE_URL and SUPABASE_ANON_KEY below with your
+     project's values (Settings > API in Supabase dashboard) -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = "YOUR_SUPABASE_URL";
+  const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+  let supabaseClient = null;
+  try {
+    if (SUPABASE_URL !== "YOUR_SUPABASE_URL") {
+      supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      loadVotes();
+    }
+  } catch (e) { console.log("Supabase not configured yet."); }
+
+  async function loadVotes(){
+    const { data, error } = await supabaseClient.from('votes').select('*');
+    if (error) return console.log(error);
+    data.forEach(row => {
+      const el = document.getElementById('count-' + row.ticker);
+      if (el) el.textContent = row.count;
+    });
+  }
+
+  async function castVote(ticker){
+    if (!supabaseClient) { alert("Voting isn't connected yet — needs a Supabase project."); return; }
+    const { data } = await supabaseClient.from('votes').select('count').eq('ticker', ticker).single();
+    const newCount = (data?.count || 0) + 1;
+    await supabaseClient.from('votes').update({ count: newCount }).eq('ticker', ticker);
+    document.getElementById('count-' + ticker).textContent = newCount;
+  }
+
+  function toggleCrypto(){
+    const el = document.getElementById('crypto-list');
+    if (!el) return;
+    el.style.display = (el.style.display === 'none') ? 'block' : 'none';
+  }
+</script>
+
+<!-- ===== COMMENTS (Giscus) ===== -->
+<!-- SETUP: 1) Enable "Discussions" in your GitHub repo's Settings  2) Go to
+     giscus.app, fill in your repo name, pick a category  3) It generates a
+     <script> snippet with your repo-id and category-id — paste it in place
+     of the placeholder below -->
+<script src="https://giscus.app/client.js"
+  data-repo="YOUR_GITHUB_USERNAME/tree"
+  data-repo-id="YOUR_REPO_ID"
+  data-category="General"
+  data-category-id="YOUR_CATEGORY_ID"
+  data-mapping="pathname"
+  data-theme="dark"
+  data-lang="en"
+  crossorigin="anonymous"
+  async>
+</script>
+
+</body>
+</html>
